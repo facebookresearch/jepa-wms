@@ -16,6 +16,7 @@ from src.models.utils.modules import (
     Attention,
     DropPath,
     RoPEAttention,
+    SwiGLUFFN,
     build_action_block_causal_attention_mask,
 )
 from src.utils.logging import get_logger
@@ -77,7 +78,7 @@ class FWAdaLNBlock(nn.Module):
         self.norm2 = norm_layer(dim)
         mlp_hidden_dim = int(dim * mlp_ratio)
         if act_layer is nn.SiLU:
-            self.mlp = modules.SwiGLUFFN(
+            self.mlp = SwiGLUFFN(
                 in_features=dim, hidden_features=mlp_hidden_dim, act_layer=act_layer, wide_silu=wide_silu, drop=drop
             )
         else:

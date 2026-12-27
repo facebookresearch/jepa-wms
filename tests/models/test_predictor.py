@@ -12,6 +12,7 @@ import torch
 from app.plan_common.models.AdaLN_vit import vit_predictor_AdaLN
 from app.plan_common.models.vit import ViTPredictor
 from src.models.ac_predictor import vit_ac_predictor
+from src.models.utils.modules import SwiGLUFFN
 
 
 class TestAdaLNPredictor(unittest.TestCase):
@@ -42,6 +43,27 @@ class TestAdaLNPredictor(unittest.TestCase):
             proprio_tokens=1,
             local_window=(1, self.grid_height, self.grid_width),
         )
+
+    def test_adaln_predictor_with_silu(self):
+        predictor = vit_predictor_AdaLN(
+            img_size=16,
+            patch_size=8,
+            num_frames=2,
+            tubelet_size=1,
+            embed_dim=24,
+            predictor_embed_dim=24,
+            depth=1,
+            num_heads=2,
+            action_dim=self.action_dim,
+            use_proprio=False,
+            use_silu=True,
+        )
+        self.assertIsInstance(predictor.predictor_blocks[0].mlp, SwiGLUFFN)
+
+        x = torch.rand(1, 2, 1, 2, 2, 24)
+        actions = torch.rand(1, 2, self.action_dim)
+        visual_out, _, _ = predictor(x, actions)
+        self.assertEqual(visual_out.size(), (1, 2, 4, 24))
 
     def test_adaln_predictor_batchsize_4(self):
         BS = 4
